@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Ponto de Bebida & Restaurante - Sistema Multi-Empresa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Inter', sans-serif;
+            background: linear-gradient(145deg, #0b2b26 0%, #1a4d3e 100%);
+            min-height: 100vh;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .system-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        .nav-header {
+            background: #1f2f2a;
+            border-radius: 2rem 2rem 1rem 1rem;
+            padding: 0.8rem 1.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .logo-area {
+            text-align: center;
+            flex: 1;
+        }
+        .logo-area h2 {
+            color: #ffefcf;
+            font-size: 1.4rem;
+        }
+        .logo-area p {
+            color: #ffdd99;
+            font-size: 0.7rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: #2e5a4b;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.02);
+            opacity: 0.9;
+        }
+
+        .nav-btn.empresa-btn { background: #e67e22; }
+        .nav-btn.admin-btn { background: #c0392b; }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .page.active-page { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .home-container, .explorar-container, .dashboard-container, .admin-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+
+        .location-card {
+            background: linear-gradient(135deg, #fef5e0, #fff8f0);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .capital-name {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #c0392b, #e67e22);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .btn-bazar {
+            background: radial-gradient(circle at 30% 10%, #ffb347, #ff6b35);
+            border: none;
+            padding: 0.8rem 1.8rem;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: white;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn-bazar:hover { transform: scale(1.02); }
+
+        .frase-destaque {
+            text-align: center;
+            margin-top: 1.2rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #c7793a;
+            background: rgba(255, 230, 199, 0.8);
+            display: inline-block;
+            width: 100%;
+            padding: 0.6rem;
+            border-radius: 2rem;
+        }
+
+        .frase-musica {
+            text-align: center;
+            margin-top: 0.5rem;
+            margin-bottom: 0;
+            font-size: 0.9rem;
+            font-style: italic;
+            color: #a5642a;
+            letter-spacing: 0.5px;
+            background: rgba(255, 245, 235, 0.6);
+            display: inline-block;
+            width: 100%;
+            padding: 0.4rem;
+            border-radius: 2rem;
+        }
+
+        .footer-credits {
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            font-size: 0.7rem;
+            color: #ccb38c;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            line-height: 1.5;
+        }
+        .footer-credits a {
+            color: #ffc857;
+            text-decoration: none;
+        }
+        .footer-credits a:hover {
+            text-decoration: underline;
+        }
+
+        .filter-section {
+            background: #fef2e0;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .filter-group label {
+            font-weight: 700;
+            color: #a5531b;
+            font-size: 0.75rem;
+        }
+
+        .filter-group select, .filter-group input {
+            width: 100%;
+            padding: 0.5rem;
+            border-radius: 60px;
+            border: 1px solid #ffce9e;
+        }
+
+        .btn-buscar {
+            background: #ff8c42;
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-buscar:hover { background: #e67e22; }
+
+        .empresas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1rem;
+        }
+
+        .empresa-card {
+            background: white;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #ffdea8;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        .empresa-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+
+        .card-img {
+            height: 100px;
+            background: linear-gradient(145deg, #f7b05e, #e67e22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .card-info {
+            padding: 0.8rem;
+        }
+        .card-name {
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+        .card-type {
+            font-size: 0.7rem;
+            color: #e67e22;
+            margin: 3px 0;
+        }
+        .card-descricao {
+            font-size: 0.75rem;
+            color: #666;
+            margin: 5px 0;
+            font-style: italic;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .btn-ver-cardapio {
+            background: #2e5a4b;
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 40px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #fffaf2;
+            max-width: 650px;
+            width: 90%;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .close-modal {
+            float: right;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+            color: #a5531b;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.7rem;
+            border-radius: 1rem;
+            border: 1px solid #ffce9e;
+            font-family: inherit;
+        }
+
+        .menu-section {
+            background: linear-gradient(135deg, #fff8f0, #fff0e0);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #ffdea8;
+            transition: all 0.2s;
+        }
+        .menu-section:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .menu-section h4 {
+            color: #c7512e;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+            border-left: 4px solid #ff8c42;
+            padding-left: 0.8rem;
+        }
+        .menu-item-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 1rem;
+        }
+        .menu-item-row input { 
+            flex: 2; 
+            padding: 0.5rem;
+            border-radius: 0.8rem;
+            border: 1px solid #ffce9e;
+        }
+        .menu-item-row input.preco-input { flex: 1; }
+
+        .btn-add-item {
+            background: #27ae60;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .btn-add-item:hover { background: #219a52; transform: scale(1.02); }
+        
+        .btn-remove-item {
+            background: #c0392b;
+            border: none;
+            padding: 0.3rem 0.7rem;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.7rem;
+            transition: 0.2s;
+        }
+        .btn-remove-item:hover { background: #a93226; }
+
+        .toast-message {
+            visibility: hidden;
+            background-color: #2c5a4b;
+            color: white;
+            text-align: center;
+            border-radius: 50px;
+            padding: 10px 20px;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1100;
+            opacity: 0;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .toast-message.show { visibility: visible; opacity: 1; }
+
+        .licenca-card {
+            background: linear-gradient(135deg, #fef5e0, #fff8f0);
+            border-radius: 1rem;
+            padding: 0.8rem;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid #e67e22;
+        }
+        .status-ativo { color: #27ae60; font-weight: bold; }
+        .status-expirado { color: #c0392b; font-weight: bold; }
+
+        .info-badge {
+            background: #ff8c42;
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        .btn-editar-empresa-admin, .btn-editar-empresa {
+            background: #f39c12;
+            padding: 0.3rem 0.8rem;
+            border: none;
+            border-radius: 1rem;
+            color: white;
+            cursor: pointer;
+        }
+        .btn-editar-empresa-admin:hover, .btn-editar-empresa:hover { background: #e67e22; }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .admin-header h2 {
+            color: #c0392b;
+            font-size: 1.8rem;
+        }
+        .admin-header p {
+            color: #e67e22;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .connection-status {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            z-index: 9999;
+        }
+        .connection-status.online { background: #27ae60; color: white; }
+        .connection-status.offline { background: #c0392b; color: white; }
+
+        @media (max-width: 680px) {
+            .filter-section { flex-direction: column; }
+            .empresas-grid { grid-template-columns: 1fr; }
+            .nav-header { flex-direction: column; text-align: center; }
+            .logo-area { margin-bottom: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div id="connectionStatus" class="connection-status offline">🔄 Conectando...</div>
+
+<div class="system-wrapper">
+    <div class="nav-header">
+        <div class="logo-area">
+            <h2>🍽️ Ponto de Bebida & Restaurante</h2>
+            <p>sistema multi-empresa · bares · restaurantes</p>
+        </div>
+        <div class="nav-buttons">
+            <button class="nav-btn" id="btnHomePage">🏠 Início</button>
+            <button class="nav-btn" id="btnExplorarPage">🔍 Explorar</button>
+            <button class="nav-btn empresa-btn" id="btnMinhaEmpresaPage">🏪 Minha Empresa</button>
+            <button class="nav-btn admin-btn" id="btnAdminPage">⚙️ Admin</button>
+        </div>
+    </div>
+
+    <div id="homePage" class="page active-page">
+        <div class="home-container">
+            <div class="location-card">
+                <div class="capital-name">LUANDA</div>
+                <div class="location-note" style="margin-top: 10px;">🌍 Capital dos sabores</div>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn-bazar" id="vamosExplorar">🍻 VAMOS EXPLORAR 🍽️</button>
+            </div>
+            <div class="frase-destaque">
+                Mais que música, mais que comida — é experiência.
+            </div>
+            <div class="frase-musica">
+                🎸 O melhor da banda e da gastronomia 🎶
+            </div>
+        </div>
+    </div>
+
+    <div id="explorarPage" class="page">
+        <div class="explorar-container">
+            <button class="nav-btn" id="backToHomeFromExplorar" style="margin-bottom: 1rem;">← Voltar</button>
+            <h2 style="color: #c7512e;">🍽️ Bares & Restaurantes</h2>
+            <div class="filter-section">
+                <div class="filter-group"><label>Tipo</label><select id="filtroTipo"><option value="">Todos</option><option value="bar">🍺 Bar</option><option value="restaurante">🍽️ Restaurante</option></select></div>
+                <div class="filter-group"><label>🏙️ Município</label><select id="filtroMunicipio"></select></div>
+                <div class="filter-group"><label>🏘️ Bairro</label><select id="filtroBairro"></select></div>
+                <button class="btn-buscar" id="btnFiltrarExplorar">Buscar</button>
+            </div>
+            <div id="listaEmpresas" class="empresas-grid"></div>
+        </div>
+    </div>
+
+    <div id="minhaEmpresaPage" class="page">
+        <div class="dashboard-container">
+            <div id="minhaEmpresaPanel"></div>
+        </div>
+    </div>
+
+    <div id="adminPageContainer" class="page">
+        <div class="admin-container">
+            <div id="adminPanel"></div>
+        </div>
+    </div>
+</div>
+
+<div class="footer-credits">
+    Desenvolvido por Etivaldo André Sebastião, empresa eatecnologic, Luanda Angola<br>
+    📧 <a href="mailto:eatecnologic09@mail.com">eatecnologic09@mail.com</a> | 📞 932278008 / 955190155
+</div>
+
+<div id="cardapioModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" id="closeCardapioModal">&times;</span>
+        <h2 id="modalEmpresaNome"></h2>
+        <p id="modalEmpresaLocal"></p>
+        <p id="modalEmpresaTipo"></p>
+        <p id="modalEmpresaDescricao" style="color: #666; font-style: italic; margin: 10px 0;"></p>
+        <hr>
+        <div id="modalCardapioDinamico"></div>
+        <div style="margin-top: 1rem; text-align: center;">
+            <button id="btnFazerPedidoModal" style="background:#ff8c42; padding:0.6rem 1.2rem; border:none; border-radius:2rem; color:white; font-weight:bold; cursor:pointer;">📞 Entrar em Contato</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast-message"></div>
+
+<script>
+    const API_URL = '';
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    async function verificarConexao() {
+        try {
+            const response = await fetch('/api/debug/turso');
+            const data = await response.json();
+            if (data.conectado) {
+                document.getElementById('connectionStatus').textContent = '🟢 Online';
+                document.getElementById('connectionStatus').className = 'connection-status online';
+                return true;
+            }
+        } catch(e) {}
+        document.getElementById('connectionStatus').textContent = '🔴 Offline';
+        document.getElementById('connectionStatus').className = 'connection-status offline';
+        return false;
+    }
+
+    async function apiFetch(endpoint, options = {}) {
+        try {
+            const response = await fetch(endpoint, {
+                headers: { 'Content-Type': 'application/json' },
+                ...options
+            });
+            return await response.json();
+        } catch (error) {
+            showToast('Erro de conexão com o servidor');
+            return { success: false, error: error.message };
+        }
+    }
+
+    let municipiosBairros = {};
+    let municipiosList = [];
+
+    async function carregarMunicipios() {
+        const data = await apiFetch('/api/municipios-bairros');
+        if (data && typeof data === 'object') {
+            municipiosBairros = data;
+            municipiosList = Object.keys(data);
+        }
+    }
+
+    function popularMunicipios(selectElement, valorPadrao = null) {
+        if (!selectElement) return;
+        selectElement.innerHTML = '<option value="">Selecione um município</option>';
+        municipiosList.forEach(municipio => {
+            const option = document.createElement('option');
+            option.value = municipio;
+            option.textContent = municipio;
+            selectElement.appendChild(option);
+        });
+        if (valorPadrao && municipiosList.includes(valorPadrao)) {
+            selectElement.value = valorPadrao;
+        }
+    }
+
+    function atualizarBairros(municipioSelect, bairroSelect, valorPadrao = null) {
+        const municipio = municipioSelect.value;
+        const bairros = municipiosBairros[municipio] || [];
+        bairroSelect.innerHTML = '<option value="">Selecione um bairro</option>';
+        bairros.forEach(bairro => {
+            const option = document.createElement('option');
+            option.value = bairro;
+            option.textContent = bairro;
+            bairroSelect.appendChild(option);
+        });
+        if (valorPadrao && bairros.includes(valorPadrao)) {
+            bairroSelect.value = valorPadrao;
+        }
+    }
+
+    // ==================== EXPLORAR ====================
+    async function renderizarExplorar() {
+        const tipo = document.getElementById('filtroTipo')?.value || "";
+        const municipio = document.getElementById('filtroMunicipio')?.value || "";
+        const bairro = document.getElementById('filtroBairro')?.value || "";
+        
+        let url = '/api/empresas';
+        const params = new URLSearchParams();
+        if (tipo) params.append('tipo', tipo);
+        if (municipio) params.append('municipio', municipio);
+        if (bairro) params.append('bairro', bairro);
+        if (params.toString()) url += '?' + params.toString();
+        
+        const data = await apiFetch(url);
+        const empresas = data.success ? data.data : [];
+        
+        const container = document.getElementById('listaEmpresas');
+        if (!container) return;
+        
+        if (empresas.length === 0) {
+            container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:2rem; background:#fff3e6; border-radius:1rem;">😕 Nenhum estabelecimento encontrado</div>`;
+            return;
+        }
+        
+        container.innerHTML = '';
+        empresas.forEach(emp => {
+            const card = document.createElement('div');
+            card.className = 'empresa-card';
+            card.innerHTML = `
+                <div class="card-img">${emp.icone || (emp.sub_tipo === 'bar' ? '🍺' : '🍽️')} ${emp.nome.charAt(0)}</div>
+                <div class="card-info">
+                    <div class="card-name">${emp.nome}</div>
+                    <div class="card-type">${emp.sub_tipo === 'bar' ? '🍺 Bar' : '🍽️ Restaurante'}</div>
+                    <div>📍 ${emp.bairro}, ${emp.municipio}</div>
+                    ${emp.descricao ? `<div class="card-descricao">📝 ${emp.descricao.substring(0, 80)}${emp.descricao.length > 80 ? '...' : ''}</div>` : ''}
+                    <button class="btn-ver-cardapio" data-id="${emp.id}">📋 Ver Cardápio</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+        
+        document.querySelectorAll('.btn-ver-cardapio').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = btn.dataset.id;
+                const empData = await apiFetch(`/api/empresas/${id}`);
+                if (empData.success) {
+                    await abrirCardapioModal(empData.data);
+                }
+            });
+        });
+    }
+    
+    async function abrirCardapioModal(emp) {
+        const modal = document.getElementById('cardapioModal');
+        document.getElementById('modalEmpresaNome').innerText = emp.nome;
+        document.getElementById('modalEmpresaLocal').innerHTML = `📍 ${emp.bairro}, ${emp.municipio}`;
+        document.getElementById('modalEmpresaTipo').innerHTML = emp.sub_tipo === 'bar' ? '🍺 Bar' : '🍽️ Restaurante';
+        document.getElementById('modalEmpresaDescricao').innerHTML = emp.descricao ? `📝 ${emp.descricao}` : '';
+        
+        const container = document.getElementById('modalCardapioDinamico');
+        container.innerHTML = '<p style="text-align:center;">Carregando cardápio...</p>';
+        
+        const cardapioData = await apiFetch(`/api/cardapio/${emp.id}`);
+        container.innerHTML = '';
+        
+        if (cardapioData.success && cardapioData.data && Object.keys(cardapioData.data).length > 0) {
+            const secoes = emp.sub_tipo === 'bar' 
+                ? [['bebidas', '🍺 Bebidas'], ['cocktails', '🍸 Cocktails'], ['comidas', '🍽️ Comidas'], ['petiscos', '🍢 Petiscos']]
+                : [['bebidas', '🍺 Bebidas'], ['comidas', '🍽️ Comidas'], ['acompanhamentos', '🍟 Acompanhamentos'], ['sobremesas', '🍰 Sobremesas']];
+            
+            let temItens = false;
+            secoes.forEach(([key, titulo]) => {
+                const itens = cardapioData.data[key];
+                if (itens && itens.length > 0) {
+                    temItens = true;
+                    adicionarSecaoModal(container, titulo, itens);
+                }
+            });
+            
+            if (!temItens) {
+                container.innerHTML = '<p style="text-align:center; color:#888;">Nenhum item cadastrado no cardápio</p>';
+            }
+        } else {
+            container.innerHTML = '<p style="text-align:center; color:#888;">Cardápio não cadastrado ainda</p>';
+        }
+        
+        modal.style.display = 'flex';
+        document.getElementById('btnFazerPedidoModal').onclick = () => {
+            showToast(`📞 Contato: ${emp.telefone || 'Telefone não informado'} - Entre em contato com ${emp.nome}!`);
+        };
+    }
+    
+    function adicionarSecaoModal(container, titulo, itens) {
+        const section = document.createElement('div');
+        section.style.marginTop = '1rem';
+        const title = document.createElement('h3');
+        title.innerHTML = titulo;
+        title.style.color = '#c7512e';
+        title.style.marginBottom = '0.5rem';
+        section.appendChild(title);
+        const listDiv = document.createElement('div');
+        itens.forEach(item => {
+            const div = document.createElement('div');
+            div.style.display = 'flex';
+            div.style.justifyContent = 'space-between';
+            div.style.padding = '8px 0';
+            div.style.borderBottom = '1px solid #ffd9ae';
+            div.innerHTML = `<span>${item.nome}</span><span style="color:#e67e22; font-weight:800;">${item.preco}</span>`;
+            listDiv.appendChild(div);
+        });
+        section.appendChild(listDiv);
+        container.appendChild(section);
+    }
+    
+    // ==================== MINHA EMPRESA ====================
+    let empresaLogada = null;
+    
+    async function verificarSessaoEmpresa() {
+        const data = await apiFetch('/api/minha-empresa');
+        if (data.success) {
+            empresaLogada = data.data;
+            return true;
+        }
+        return false;
+    }
+    
+    function renderizarMinhaEmpresa() {
+        const panel = document.getElementById('minhaEmpresaPanel');
+        if (!panel) return;
+        
+        if (empresaLogada) {
+            panel.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:1rem;">
+                    <div>
+                        <h2 style="color:#e67e22;">🏪 ${empresaLogada.nome}</h2>
+                        <p>${empresaLogada.sub_tipo === 'bar' ? '🍺 Bar' : '🍽️ Restaurante'} | 📍 ${empresaLogada.bairro}, ${empresaLogada.municipio}</p>
+                        <p>📧 ${empresaLogada.email} | 📞 ${empresaLogada.telefone || 'Não informado'}</p>
+                        ${empresaLogada.descricao ? `<p>📝 ${empresaLogada.descricao}</p>` : ''}
+                    </div>
+                    <button id="logoutEmpresa" style="background:#c0392b; padding:0.5rem 1rem; border:none; border-radius:2rem; color:white; cursor:pointer;">🚪 Sair</button>
+                </div>
+                <hr>
+                <div style="margin-top:1rem; text-align:center; padding:2rem; background:#fef5e0; border-radius:1rem;">
+                    <p>📝 Área da empresa em desenvolvimento</p>
+                    <p style="font-size:0.8rem; margin-top:0.5rem;">Em breve você poderá editar seu perfil e cardápio aqui!</p>
+                </div>
+            `;
+            document.getElementById('logoutEmpresa').onclick = async () => {
+                await apiFetch('/api/logout', { method: 'POST' });
+                empresaLogada = null;
+                renderizarMinhaEmpresa();
+                showToast('Logout efetuado');
+            };
+        } else {
+            panel.innerHTML = `
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; max-width:900px; margin:0 auto;">
+                    <div style="background: linear-gradient(135deg, #fff5e8, #ffefd6); border-radius:1.5rem; padding:1.5rem;">
+                        <h2 style="color:#e67e22; text-align:center;">🔐 Login</h2>
+                        <div class="form-group"><label>E-mail</label><input type="email" id="loginEmail" placeholder="seu@email.com"></div>
+                        <div class="form-group"><label>Senha</label><input type="password" id="loginSenha" placeholder="********"></div>
+                        <button id="btnLogin" style="background:#ff8c42; width:100%; padding:0.7rem; border-radius:2rem; border:none; color:white; font-weight:bold; cursor:pointer;">Entrar</button>
+                        <div id="loginError" style="color:red; margin-top:0.5rem; text-align:center;"></div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #e8f5e9, #c8e6c9); border-radius:1.5rem; padding:1.5rem;">
+                        <h2 style="color:#27ae60; text-align:center;">📝 Cadastrar Empresa</h2>
+                        <div class="form-group"><label>Tipo</label><select id="cadastroTipo"><option value="bar">🍺 Bar</option><option value="restaurante">🍽️ Restaurante</option></select></div>
+                        <div class="form-group"><label>Nome da Empresa</label><input type="text" id="cadastroNome" placeholder="Ex: Puro Gostinho"></div>
+                        <div class="form-group"><label>E-mail</label><input type="email" id="cadastroEmail" placeholder="contato@empresa.com"></div>
+                        <div class="form-group"><label>Senha</label><input type="password" id="cadastroSenha" placeholder="********"></div>
+                        <div class="form-group"><label>🏙️ Município</label><select id="cadastroMunicipio"></select></div>
+                        <div class="form-group"><label>🏘️ Bairro</label><select id="cadastroBairro"></select></div>
+                        <div class="form-group"><label>Telefone</label><input type="tel" id="cadastroTelefone" placeholder="923456789"></div>
+                        <div class="form-group"><label>Descrição</label><textarea id="cadastroDescricao" rows="2" placeholder="Descreva seu estabelecimento..."></textarea></div>
+                        <button id="btnCadastrar" style="background:#27ae60; width:100%; padding:0.7rem; border-radius:2rem; border:none; color:white; font-weight:bold; cursor:pointer;">Criar Conta</button>
+                    </div>
+                </div>
+                <p style="text-align:center; margin-top:1rem; font-size:0.8rem; background:#fff3e0; padding:0.5rem; border-radius:1rem;">✅ Após o cadastro, sua licença será ativada automaticamente por <strong>5 DIAS</strong>!</p>
+            `;
+            
+            popularMunicipios(document.getElementById('cadastroMunicipio'));
+            const cadastroBairro = document.getElementById('cadastroBairro');
+            const cadastroMunicipio = document.getElementById('cadastroMunicipio');
+            cadastroMunicipio.addEventListener('change', () => atualizarBairros(cadastroMunicipio, cadastroBairro, null));
+            
+            document.getElementById('btnLogin').addEventListener('click', async () => {
+                const email = document.getElementById('loginEmail').value;
+                const senha = document.getElementById('loginSenha').value;
+                const data = await apiFetch('/api/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, senha })
+                });
+                if (data.success) {
+                    empresaLogada = data.data;
+                    showToast(`Bem-vindo, ${data.data.nome}!`);
+                    renderizarMinhaEmpresa();
+                } else {
+                    document.getElementById('loginError').innerText = data.error || 'Erro no login';
+                }
+            });
+            
+            document.getElementById('btnCadastrar').addEventListener('click', async () => {
+                const subTipo = document.getElementById('cadastroTipo').value;
+                const nome = document.getElementById('cadastroNome').value;
+                const email = document.getElementById('cadastroEmail').value;
+                const senha = document.getElementById('cadastroSenha').value;
+                const municipio = document.getElementById('cadastroMunicipio').value;
+                const bairro = document.getElementById('cadastroBairro').value;
+                const telefone = document.getElementById('cadastroTelefone').value;
+                const descricao = document.getElementById('cadastroDescricao').value;
+                
+                if (!nome || !email || !senha || !municipio || !bairro) {
+                    showToast("Preencha todos os campos obrigatórios!");
+                    return;
+                }
+                
+                const data = await apiFetch('/api/cadastrar', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        sub_tipo: subTipo,
+                        nome: nome,
+                        email: email,
+                        senha: senha,
+                        municipio: municipio,
+                        bairro: bairro,
+                        telefone: telefone,
+                        icone: subTipo === 'bar' ? '🍺' : '🍽️',
+                        descricao: descricao
+                    })
+                });
+                
+                if (data.success) {
+                    showToast("✅ Cadastro realizado! Faça login.");
+                    document.getElementById('cadastroNome').value = '';
+                    document.getElementById('cadastroEmail').value = '';
+                    document.getElementById('cadastroSenha').value = '';
+                    document.getElementById('cadastroTelefone').value = '';
+                    document.getElementById('cadastroDescricao').value = '';
+                } else {
+                    showToast(data.error || "Erro ao cadastrar");
+                }
+            });
+        }
+    }
+    
+    // ==================== ADMIN ====================
+    let adminLogado = false;
+    
+    function renderizarAdmin() {
+        const panel = document.getElementById('adminPanel');
+        if (!panel) return;
+        
+        if (adminLogado) {
+            carregarAdminDashboard();
+        } else {
+            panel.innerHTML = `
+                <div style="max-width:400px; margin:0 auto;">
+                    <h2 style="color:#c0392b; text-align:center;">🔐 Acesso Administrador</h2>
+                    <div style="background:#fef5e0; border-radius:1.5rem; padding:1.5rem;">
+                        <div class="form-group"><label>E-mail</label><input type="email" id="adminEmail" placeholder="seu@email.com"></div>
+                        <div class="form-group"><label>Senha</label><input type="password" id="adminSenha" placeholder="********"></div>
+                        <button id="btnAdminLogin" style="background:#c0392b; width:100%; padding:0.7rem; border-radius:2rem; border:none; color:white; cursor:pointer;">Entrar</button>
+                        <div id="adminLoginError" style="color:red; margin-top:0.5rem;"></div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('btnAdminLogin').addEventListener('click', async () => {
+                const email = document.getElementById('adminEmail').value;
+                const senha = document.getElementById('adminSenha').value;
+                const data = await apiFetch('/api/admin/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, senha })
+                });
+                if (data.success) {
+                    adminLogado = true;
+                    showToast('Admin logado!');
+                    renderizarAdmin();
+                } else {
+                    document.getElementById('adminLoginError').innerText = 'Credenciais inválidas';
+                }
+            });
+        }
+    }
+    
+    async function carregarAdminDashboard() {
+        const data = await apiFetch('/api/admin/empresas');
+        
+        const panel = document.getElementById('adminPanel');
+        
+        if (data.success && data.data) {
+            panel.innerHTML = `
+                <div class="admin-header">
+                    <h2>⚙️ Painel Administrativo</h2>
+                    <p>Bem-vindo, Administrador Master</p>
+                </div>
+                <hr>
+                <div style="display:flex; justify-content:flex-end; margin-bottom:1rem;">
+                    <button id="adminLogout" style="background:#c0392b; padding:0.5rem 1rem; border:none; border-radius:2rem; color:white; cursor:pointer;">🚪 Sair</button>
+                </div>
+                <h3>🏪 Empresas Cadastradas</h3>
+                <div id="adminEmpresasList" style="max-height:500px; overflow-y:auto; margin-top:1rem;"></div>
+            `;
+            
+            const container = document.getElementById('adminEmpresasList');
+            container.innerHTML = '';
+            
+            if (data.data.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:2rem; background:#fff3e6; border-radius:1rem;">📭 Nenhuma empresa cadastrada ainda. Cadastre a primeira em "Minha Empresa"!</div>';
+            } else {
+                data.data.forEach(emp => {
+                    const div = document.createElement('div');
+                    div.className = 'licenca-card';
+                    div.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                            <div>
+                                <strong>${emp.nome || 'Sem nome'}</strong> (${emp.sub_tipo === 'bar' ? '🍺 Bar' : '🍽️ Restaurante'})<br>
+                                📧 ${emp.email || 'Sem email'} | 📍 ${emp.bairro || 'Sem bairro'}, ${emp.municipio || 'Sem municipio'}<br>
+                                📞 ${emp.telefone || 'Não informado'}
+                                ${emp.descricao ? `<br>📝 ${emp.descricao.substring(0, 80)}${emp.descricao.length > 80 ? '...' : ''}` : ''}
+                            </div>
+                            <div>
+                                <span class="status-ativo">✓ ${emp.status || 'Ativo'}</span>
+                                ${emp.licenca_data_fim ? `<br><small>Licença até: ${emp.licenca_data_fim}</small>` : '<br><small>Sem licença</small>'}
+                            </div>
+                        </div>
+                        <div style="margin-top:10px; display:flex; gap:0.5rem; flex-wrap:wrap;">
+                            <button class="btn-renovar-licenca" data-id="${emp.id}" style="background:#27ae60; padding:0.3rem 0.8rem; border:none; border-radius:1rem; color:white; cursor:pointer;">🔄 Renovar (5 dias)</button>
+                            <button class="btn-excluir-emp" data-id="${emp.id}" style="background:#c0392b; padding:0.3rem 0.8rem; border:none; border-radius:1rem; color:white; cursor:pointer;">🗑️ Excluir</button>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+            
+            document.querySelectorAll('.btn-renovar-licenca').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.id;
+                    const result = await apiFetch(`/api/admin/renovar-licenca/${id}`, { method: 'POST' });
+                    if (result.success) {
+                        showToast('Licença renovada por mais 5 dias!');
+                        carregarAdminDashboard();
+                    } else {
+                        showToast('Erro ao renovar licença');
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.btn-excluir-emp').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    if (confirm('Tem certeza? Esta ação é irreversível e excluirá todos os dados da empresa!')) {
+                        const id = btn.dataset.id;
+                        const result = await apiFetch(`/api/admin/empresas/${id}`, { method: 'DELETE' });
+                        if (result.success) {
+                            showToast('Empresa excluída com sucesso!');
+                            carregarAdminDashboard();
+                        } else {
+                            showToast('Erro ao excluir empresa');
+                        }
+                    }
+                });
+            });
+            
+            document.getElementById('adminLogout').onclick = async () => {
+                await apiFetch('/api/logout', { method: 'POST' });
+                adminLogado = false;
+                renderizarAdmin();
+                showToast('Logout admin');
+            };
+        } else {
+            panel.innerHTML = `
+                <div class="admin-header">
+                    <h2>⚙️ Painel Administrativo</h2>
+                    <p>Bem-vindo, Administrador Master</p>
+                </div>
+                <hr>
+                <div style="display:flex; justify-content:flex-end; margin-bottom:1rem;">
+                    <button id="adminLogout" style="background:#c0392b; padding:0.5rem 1rem; border:none; border-radius:2rem; color:white; cursor:pointer;">🚪 Sair</button>
+                </div>
+                <div style="text-align:center; padding:2rem;">
+                    <p>❌ Erro ao carregar empresas</p>
+                </div>
+            `;
+            document.getElementById('adminLogout').onclick = async () => {
+                await apiFetch('/api/logout', { method: 'POST' });
+                adminLogado = false;
+                renderizarAdmin();
+                showToast('Logout admin');
+            };
+        }
+    }
+    
+    // ==================== NAVEGAÇÃO ====================
+    function updateFiltros() {
+        const municipio = document.getElementById('filtroMunicipio').value;
+        const bairroSelect = document.getElementById('filtroBairro');
+        if (municipio && municipiosBairros[municipio]) {
+            bairroSelect.innerHTML = '<option value="">Todos os bairros</option>';
+            municipiosBairros[municipio].forEach(b => {
+                const opt = document.createElement('option');
+                opt.value = b;
+                opt.textContent = b;
+                bairroSelect.appendChild(opt);
+            });
+        } else {
+            bairroSelect.innerHTML = '<option value="">Selecione um município primeiro</option>';
+        }
+        renderizarExplorar();
+    }
+    
+    function showPage(page) {
+        document.getElementById('homePage').classList.remove('active-page');
+        document.getElementById('explorarPage').classList.remove('active-page');
+        document.getElementById('minhaEmpresaPage').classList.remove('active-page');
+        document.getElementById('adminPageContainer').classList.remove('active-page');
+        if (page === 'home') document.getElementById('homePage').classList.add('active-page');
+        if (page === 'explorar') { document.getElementById('explorarPage').classList.add('active-page'); renderizarExplorar(); }
+        if (page === 'minhaEmpresa') { document.getElementById('minhaEmpresaPage').classList.add('active-page'); renderizarMinhaEmpresa(); }
+        if (page === 'admin') { document.getElementById('adminPageContainer').classList.add('active-page'); renderizarAdmin(); }
+    }
+    
+    // ==================== INIT ====================
+    async function init() {
+        await verificarConexao();
+        await carregarMunicipios();
+        await verificarSessaoEmpresa();
+        
+        document.getElementById('btnHomePage').onclick = () => showPage('home');
+        document.getElementById('btnExplorarPage').onclick = () => showPage('explorar');
+        document.getElementById('btnMinhaEmpresaPage').onclick = () => showPage('minhaEmpresa');
+        document.getElementById('btnAdminPage').onclick = () => showPage('admin');
+        document.getElementById('vamosExplorar').onclick = () => showPage('explorar');
+        document.getElementById('backToHomeFromExplorar').onclick = () => showPage('home');
+        document.getElementById('btnFiltrarExplorar').onclick = () => renderizarExplorar();
+        document.getElementById('closeCardapioModal').onclick = () => document.getElementById('cardapioModal').style.display = 'none';
+        window.onclick = (e) => { if (e.target.classList.contains('modal')) e.target.style.display = 'none'; };
+        
+        popularMunicipios(document.getElementById('filtroMunicipio'));
+        document.getElementById('filtroMunicipio').addEventListener('change', updateFiltros);
+        
+        showPage('home');
+    }
+    
+    init();
+</script>
+</body>
+</html>
